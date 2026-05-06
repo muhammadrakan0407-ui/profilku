@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MR Developer — Muhammad Rakan Al Imtiyaz</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,700&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#f7f5f0; --surface:#eeebe3; --card:#ffffff; --dark:#1a1814;
+      --accent:#2a5c3f; --accent2:#1e4430; --gold:#b8945a;
+      --text:#1a1814; --muted:#7a7468; --border:rgba(26,24,20,.1);
+      --shadow:rgba(26,24,20,.08);
+      --serif:'Cormorant Garamond',Georgia,serif;
+      --sans:'Plus Jakarta Sans',sans-serif;
+      --fs-base:16px; --radius:14px;
+      --transition:all .3s cubic-bezier(.4,0,.2,1);
+    }
+    [data-theme="dark"] {
+      --bg:#0f0e0c; --surface:#1a1814; --card:#211f1b; --dark:#f0ede6;
+      --text:#f0ede6; --muted:#9a9690; --border:rgba(255,255,255,.08);
+      --shadow:rgba(0,0,0,.3);
+    }
+    [data-font="sm"]  { --fs-base:14px; }
+    [data-font="md"]  { --fs-base:16px; }
+    [data-font="lg"]  { --fs-base:18px; }
+
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{
+      background:var(--bg);color:var(--text);font-family:var(--sans);
+      font-size:var(--fs-base);line-height:1.7;overflow-x:hidden;
+      transition:background .35s,color .35s;
+    }
+    [data-anim="off"] *{animation:none!important;transition:none!important}
+
+    /* ══ SETTINGS FAB ══ */
+    #settings-toggle {
+      position:fixed;bottom:2rem;right:2rem;z-index:600;
+      width:56px;height:56px;border-radius:16px;
+      background:var(--accent);color:#fff;border:none;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 8px 32px rgba(42,92,63,.45);
+      transition:var(--transition);
+      overflow:hidden;
+    }
+    #settings-toggle:hover{transform:scale(1.08);background:var(--accent2);box-shadow:0 12px 40px rgba(42,92,63,.55);}
+    #settings-toggle:active{transform:scale(.96);}
+    .fab-icon{display:flex;align-items:center;justify-content:center;transition:transform .4s cubic-bezier(.34,1.56,.64,1);}
+    #settings-toggle.open .fab-icon{transform:rotate(90deg);}
+    .fab-icon svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+
+    /* ══ SETTINGS PANEL ══ */
+    #settings-panel {
+      position:fixed;bottom:5.2rem;right:2rem;z-index:599;
+      width:320px;
+      background:var(--card);
+      border:1px solid var(--border);
+      border-radius:24px;
+      box-shadow:0 24px 80px var(--shadow),0 0 0 1px var(--border);
+      overflow:hidden;
+      transform:scale(.88) translateY(20px);
+      opacity:0;
+      pointer-events:none;
+      transition:transform .35s cubic-bezier(.34,1.56,.64,1), opacity .25s ease;
+      transform-origin:bottom right;
+    }
+    #settings-panel.open{
+      transform:scale(1) translateY(0);
+      opacity:1;
+      pointer-events:all;
+    }
+
+    .sp-header{
+      padding:1.25rem 1.5rem 1rem;
+      background:linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      position:relative;overflow:hidden;
+    }
+    .sp-header::before{
+      content:'';position:absolute;top:-30px;right:-20px;
+      width:100px;height:100px;border-radius:50%;
+      background:rgba(255,255,255,.07);
+    }
+    .sp-header::after{
+      content:'';position:absolute;bottom:-40px;left:10px;
+      width:80px;height:80px;border-radius:50%;
+      background:rgba(255,255,255,.05);
+    }
+    .sp-header-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1;}
+    .sp-header h3{font-size:.95rem;font-weight:700;color:#fff;letter-spacing:.02em;}
+    .sp-badge{
+      font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+      background:rgba(255,255,255,.2);color:rgba(255,255,255,.9);
+      padding:.2rem .55rem;border-radius:20px;
+    }
+    .sp-header p{font-size:.72rem;color:rgba(255,255,255,.65);margin-top:.3rem;position:relative;z-index:1;}
+
+    .sp-body{
+      padding:.5rem 0 .5rem;
+      max-height:calc(100vh - 220px);
+      overflow-y:auto;
+    }
+    .sp-body::-webkit-scrollbar{width:4px;}
+    .sp-body::-webkit-scrollbar-track{background:transparent;}
+    .sp-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+
+    .sp-section{
+      padding:.85rem 1.4rem;
+    }
+    .sp-section + .sp-section{border-top:none;}
+
+    .sp-label{
+      display:flex;align-items:center;gap:.4rem;
+      font-size:.67rem;font-weight:700;letter-spacing:.16em;
+      text-transform:uppercase;color:var(--muted);
+      margin-bottom:.75rem;
+    }
+    .sp-label-dot{
+      width:5px;height:5px;border-radius:50%;
+      background:var(--accent);flex-shrink:0;
+    }
+
+    .lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;}
+    .lang-pill{
+      background:var(--surface);border:1.5px solid var(--border);
+      color:var(--muted);font-size:.72rem;font-weight:600;
+      padding:.45rem .3rem;border-radius:10px;cursor:pointer;
+      transition:var(--transition);font-family:var(--sans);
+      display:flex;flex-direction:column;align-items:center;gap:.15rem;
+      line-height:1.2;
+    }
+    .lang-pill .flag{font-size:.95rem;}
+    .lang-pill .code{font-size:.6rem;letter-spacing:.08em;}
+    .lang-pill:hover{background:rgba(42,92,63,.08);border-color:var(--accent);color:var(--accent);}
+    .lang-pill.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+    .theme-toggle{
+      display:grid;grid-template-columns:1fr 1fr;
+      gap:.4rem;
+      background:var(--surface);
+      border-radius:12px;
+      padding:.3rem;
+    }
+    .theme-btn{
+      padding:.6rem;border-radius:9px;border:none;
+      background:transparent;color:var(--muted);cursor:pointer;
+      font-size:.78rem;font-weight:600;font-family:var(--sans);
+      display:flex;align-items:center;justify-content:center;gap:.4rem;
+      transition:var(--transition);
+    }
+    .theme-btn.active{
+      background:var(--card);color:var(--text);
+      box-shadow:0 2px 8px var(--shadow);
+    }
+
+    .font-row{display:flex;gap:.4rem;}
+    .font-btn{
+      flex:1;padding:.55rem;border-radius:10px;border:1.5px solid var(--border);
+      background:var(--surface);color:var(--muted);cursor:pointer;
+      font-family:var(--sans);font-weight:700;
+      transition:var(--transition);text-align:center;
+    }
+    .font-btn:hover,.font-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+    .font-btn.sm{font-size:.72rem;}
+    .font-btn.md{font-size:.85rem;}
+    .font-btn.lg{font-size:1rem;}
+    .font-label{font-size:.6rem;display:block;margin-top:.1rem;font-weight:600;letter-spacing:.06em;opacity:.75;}
+
+    .color-swatches{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;}
+    .color-swatch{
+      width:28px;height:28px;border-radius:8px;cursor:pointer;
+      border:2px solid transparent;transition:var(--transition);
+      position:relative;
+    }
+    .color-swatch::after{
+      content:'✓';
+      position:absolute;inset:0;
+      display:flex;align-items:center;justify-content:center;
+      color:#fff;font-size:.7rem;font-weight:700;
+      opacity:0;transition:.2s;
+    }
+    .color-swatch.active{border-color:var(--text);transform:scale(1.18);}
+    .color-swatch.active::after{opacity:1;}
+    .color-swatch:hover{transform:scale(1.12);}
+
+    .toggle-row{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:.1rem 0;
+    }
+    .toggle-info{display:flex;flex-direction:column;gap:.1rem;}
+    .toggle-info span{font-size:.82rem;color:var(--text);font-weight:500;}
+    .toggle-info small{font-size:.7rem;color:var(--muted);}
+    .toggle{position:relative;width:44px;height:24px;flex-shrink:0;}
+    .toggle input{opacity:0;width:0;height:0;position:absolute;}
+    .toggle-slider{
+      position:absolute;inset:0;border-radius:24px;
+      background:var(--surface);cursor:pointer;
+      transition:.3s;border:1.5px solid var(--border);
+    }
+    .toggle-slider::before{
+      content:'';position:absolute;width:17px;height:17px;
+      border-radius:50%;background:#fff;left:2px;top:2px;
+      transition:.3s;box-shadow:0 1px 5px rgba(0,0,0,.25);
+    }
+    .toggle input:checked + .toggle-slider{background:var(--accent);border-color:var(--accent);}
+    .toggle input:checked + .toggle-slider::before{transform:translateX(20px);}
+
+    .sp-footer{
+      padding:.85rem 1.4rem;
+      display:flex;gap:.5rem;align-items:center;
+    }
+    .sp-reset{
+      flex:1;padding:.55rem;border:none;border-radius:10px;
+      background:rgba(220,50,50,.07);color:#dc3232;
+      font-size:.72rem;font-weight:700;font-family:var(--sans);
+      cursor:pointer;letter-spacing:.05em;text-transform:uppercase;
+      transition:var(--transition);
+    }
+    .sp-reset:hover{background:rgba(220,50,50,.14);}
+    .sp-version{
+      font-size:.65rem;color:var(--muted);white-space:nowrap;
+      letter-spacing:.05em;
+    }
+
+    /* ══ NAV ══ */
+    nav{
+      position:fixed;top:0;left:0;right:0;z-index:100;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:1.1rem 4rem;
+      background:rgba(247,245,240,.93);
+      backdrop-filter:blur(14px);
+      transition:background .35s;
+    }
+    [data-theme="dark"] nav{background:rgba(15,14,12,.93);}
+    .nav-logo{font-family:var(--serif);font-size:1.5rem;font-weight:700;color:var(--accent);text-decoration:none;}
+    .nav-logo span{color:var(--gold);}
+    .nav-links{display:flex;gap:2.5rem;list-style:none;}
+    .nav-links a{color:var(--muted);text-decoration:none;font-size:.78rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;transition:color .25s;}
+    .nav-links a:hover{color:var(--accent);}
+
+    /* ══ HERO ══ */
+    .hero{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;padding:8rem 4rem 5rem;gap:5rem;position:relative;}
+    .hero::before{content:'';position:absolute;right:0;top:0;bottom:0;width:44%;background:var(--surface);z-index:0;transition:background .35s;}
+    .hero-text{position:relative;z-index:1;animation:fadeUp .8s ease both;}
+    .hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.72rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:1.25rem;}
+    .hero-eyebrow::before{display:none;}
+    .hero-name{font-family:var(--serif);font-size:1.05rem;font-weight:400;color:var(--gold);letter-spacing:.07em;margin-bottom:1rem;}
+    .hero-title{font-family:var(--serif);font-size:clamp(2.6rem,4.5vw,4.5rem);font-weight:700;line-height:1.07;margin-bottom:1.5rem;color:var(--text);}
+    .hero-title em{font-style:italic;color:var(--accent);}
+    .hero-desc{font-size:.97rem;color:var(--muted);max-width:440px;margin-bottom:2.5rem;line-height:1.85;}
+    .hero-btns{display:flex;gap:1rem;flex-wrap:wrap;}
+    .btn-primary{display:inline-flex;align-items:center;gap:.6rem;background:var(--accent);color:#fff;font-weight:600;font-size:.85rem;text-decoration:none;padding:.9rem 2rem;border-radius:6px;letter-spacing:.04em;transition:var(--transition);}
+    .btn-primary:hover{background:var(--accent2);transform:translateY(-2px);}
+    .btn-secondary{display:inline-flex;align-items:center;gap:.6rem;background:transparent;color:var(--text);font-weight:600;font-size:.85rem;text-decoration:none;padding:.9rem 2rem;border-radius:6px;border:1.5px solid var(--border);letter-spacing:.04em;transition:var(--transition);}
+    .btn-secondary:hover{border-color:var(--accent);color:var(--accent);}
+    .hero-visual{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1.25rem;animation:fadeUp .8s .15s ease both;}
+    .photo-wrap{position:relative;width:260px;height:390px;}
+    .photo-wrap::after{content:'';position:absolute;inset:0;border:2px solid var(--accent);border-radius:160px 160px 120px 120px;transform:translate(12px,12px);z-index:-1;}
+    .photo-inner{width:100%;height:100%;border-radius:160px 160px 120px 120px;overflow:hidden;background:var(--surface);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:.6rem;transition:background .35s;}
+    .photo-inner img#profile-img{width:100%;height:100%;object-fit:contain;object-position:center;border-radius:160px 160px 120px 120px;}
+    .ph-icon{display:flex;align-items:center;justify-content:center;}
+    .ph-text{font-size:.72rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;}
+    .info-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.25rem;display:flex;align-items:center;gap:.75rem;width:100%;box-shadow:0 4px 20px var(--shadow);transition:background .35s,border-color .35s;}
+    .ic-icon{width:34px;height:34px;flex-shrink:0;background:rgba(42,92,63,.1);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;}
+    .ic-title{display:block;font-size:.75rem;font-weight:700;color:var(--accent);}
+    .ic-sub{font-size:.78rem;color:var(--muted);}
+
+    /* ══ SECTIONS ══ */
+    section{padding:7rem 4rem;}
+    .sec-label{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem;}
+    .sec-label::before{display:none;}
+    .sec-title{font-family:var(--serif);font-size:clamp(1.9rem,3vw,2.7rem);font-weight:700;line-height:1.2;margin-bottom:.9rem;color:var(--text);}
+    .sec-sub{color:var(--muted);max-width:560px;font-size:.93rem;}
+    .about{background:var(--dark);transition:background .35s;}
+    [data-theme="light"] .about{background:#1a1814;}
+    [data-theme="dark"] .about{background:#0a0908;}
+    .about .sec-label{color:var(--gold);}
+    
+    .about .sec-title{color:#f0ede6;}
+    .about-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:start;}
+    .story p{color:#9a9690;font-size:.93rem;margin-bottom:1.1rem;line-height:1.9;}
+    .story p strong{color:#f0ede6;font-weight:600;}
+    .story-quote{background:rgba(42,92,63,.2);border-radius:10px;border-left:none;padding:1.1rem 1.4rem;margin-top:1.5rem;}
+    .story-quote p{color:#b8b4ae;font-style:italic;font-size:.9rem;margin:0;}
+    .skills-side .sec-title{color:#f0ede6;font-size:1.6rem;}
+    .skills-grid{display:flex;flex-direction:column;gap:1rem;margin-top:1.5rem;}
+    .skill-top{display:flex;justify-content:space-between;font-size:.8rem;font-weight:600;color:#b0aca6;margin-bottom:.45rem;}
+    .skill-bar{height:4px;background:rgba(255,255,255,.04);border-radius:4px;overflow:hidden;}
+    .skill-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--gold));}
+    .services-inner{max-width:1100px;margin:0 auto;}
+    .services-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:3.5rem;}
+    .srv-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:2rem;transition:var(--transition);position:relative;overflow:hidden;}
+    .srv-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--accent),var(--gold));transform:scaleX(0);transition:transform .3s;transform-origin:left;}
+    .srv-card:hover{transform:translateY(-5px);box-shadow:0 14px 40px var(--shadow);}
+    .srv-card:hover::after{transform:scaleX(1);}
+    .srv-icon{width:48px;height:48px;margin-bottom:.9rem;color:var(--accent);}
+    .srv-name{font-family:var(--serif);font-size:1.15rem;font-weight:700;margin-bottom:.45rem;color:var(--text);}
+    .srv-desc{font-size:.83rem;color:var(--muted);line-height:1.7;}
+    .srv-tag{margin-top:1rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);}
+    .whyme{background:var(--surface);transition:background .35s;}
+    .whyme-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;}
+    .why-list{display:flex;flex-direction:column;gap:1.2rem;margin-top:2rem;}
+    .why-item{display:flex;gap:1rem;align-items:flex-start;}
+    .why-num{width:36px;height:36px;flex-shrink:0;background:var(--accent);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.82rem;font-family:var(--serif);}
+    .why-title{font-weight:600;font-size:.92rem;margin-bottom:.2rem;color:var(--text);}
+    .why-desc{font-size:.82rem;color:var(--muted);}
+    .quote-card{background:var(--dark);border-radius:20px;padding:2.8rem;color:#f0ede6;position:relative;overflow:hidden;}
+    [data-theme="light"] .quote-card{background:#1a1814;}
+    [data-theme="dark"] .quote-card{background:#0a0908;}
+    .quote-card::before{content:'"';font-family:var(--serif);font-size:11rem;line-height:1;color:rgba(42,92,63,.25);position:absolute;top:-1.5rem;left:1.5rem;pointer-events:none;}
+    .q-text{font-family:var(--serif);font-size:1.35rem;font-style:italic;line-height:1.65;position:relative;z-index:1;margin-bottom:1.5rem;}
+    .q-author{font-size:.78rem;color:var(--gold);font-weight:700;letter-spacing:.1em;}
+    .process-inner{max-width:950px;margin:0 auto;text-align:center;}
+    .process-row{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:3.5rem;position:relative;}
+    .process-row::before{display:none;}
+    .p-step{display:flex;flex-direction:column;align-items:center;padding:0 .5rem;position:relative;z-index:1;}
+    .p-circle{width:54px;height:54px;border-radius:50%;background:var(--card);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:.9rem;box-shadow:0 0 0 6px var(--bg);}
+    .p-title{font-size:.78rem;font-weight:700;color:var(--text);margin-bottom:.25rem;}
+    .p-desc{font-size:.7rem;color:var(--muted);line-height:1.5;}
+
+    /* ══ CONTACT ══ */
+    .contact{background:var(--dark);transition:background .35s;}
+    [data-theme="light"] .contact{background:#1a1814;}
+    [data-theme="dark"] .contact{background:#0a0908;}
+    .contact .sec-label{color:var(--gold);}
+    
+    .contact .sec-title{color:#f0ede6;}
+    .contact-inner{max-width:780px;margin:0 auto;text-align:center;}
+    .contact-inner .sec-sub{color:#9a9690;margin:0 auto;}
+    .c-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:2.8rem;}
+
+    /* ── Contact cards with SVG logo icons ── */
+    .c-card{
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      padding:2rem 1.25rem;
+      text-decoration:none;
+      color:#f0ede6;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:.7rem;
+      transition:var(--transition);
+      position:relative;
+      overflow:hidden;
+    }
+    .c-card::before{
+      content:'';
+      position:absolute;inset:0;
+      border-radius:14px;
+      opacity:0;
+      transition:opacity .3s;
+    }
+    .c-card.wa::before  { background:linear-gradient(135deg,rgba(37,211,102,.18),rgba(37,211,102,.06)); }
+    .c-card.ig::before  { background:linear-gradient(135deg,rgba(225,48,108,.18),rgba(255,220,128,.06)); }
+    .c-card.em::before  { background:linear-gradient(135deg,rgba(66,133,244,.18),rgba(66,133,244,.06)); }
+
+    .c-card:hover{ transform:translateY(-5px); box-shadow:0 16px 48px rgba(0,0,0,.35); }
+    .c-card:hover::before{ opacity:1; }
+    .c-card.wa:hover{ border-color:rgba(37,211,102,.4); }
+    .c-card.ig:hover{ border-color:rgba(225,48,108,.4); }
+    .c-card.em:hover{ border-color:rgba(66,133,244,.4); }
+
+    /* Icon wrapper */
+    .c-icon-wrap{
+      width:60px;height:60px;border-radius:16px;
+      display:flex;align-items:center;justify-content:center;
+      position:relative;z-index:1;
+      transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+    }
+    .c-card:hover .c-icon-wrap{ transform:scale(1.12); }
+
+    .c-icon-wrap.wa-bg{
+      background:linear-gradient(145deg,#25d366,#128c7e);
+      box-shadow:0 6px 24px rgba(37,211,102,.35);
+    }
+    .c-icon-wrap.ig-bg{
+      background:linear-gradient(145deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);
+      box-shadow:0 6px 24px rgba(225,48,108,.35);
+    }
+    .c-icon-wrap.em-bg{
+      background:linear-gradient(145deg,#4285f4,#34a853);
+      box-shadow:0 6px 24px rgba(66,133,244,.35);
+    }
+
+    .c-icon-wrap svg{ width:30px;height:30px;display:block; }
+
+    .c-label{
+      font-size:.7rem;font-weight:700;letter-spacing:.15em;
+      text-transform:uppercase;
+      position:relative;z-index:1;
+    }
+    .c-card.wa .c-label { color:#25d366; }
+    .c-card.ig .c-label { color:#e1306c; }
+    .c-card.em .c-label { color:#4285f4; }
+
+    .c-val{
+      font-size:.82rem;color:#9a9690;
+      position:relative;z-index:1;
+    }
+
+    footer{text-align:center;padding:1.8rem 4rem;background:var(--dark);font-size:.76rem;color:#56524d;transition:background .35s;}
+    [data-theme="light"] footer{background:#1a1814;}
+    [data-theme="dark"] footer{background:#0a0908;}
+    footer span{color:var(--gold);}
+
+    [data-compact="on"] section{padding:4rem 4rem;}
+    [data-compact="on"] .hero{padding:6rem 4rem 3rem;}
+
+    @keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+    /* ══ HAMBURGER NAV ══ */
+    .nav-hamburger {
+      display:none;
+      flex-direction:column;
+      gap:5px;
+      cursor:pointer;
+      padding:.5rem;
+      border:none;
+      background:transparent;
+      z-index:200;
+    }
+    .nav-hamburger span {
+      display:block;
+      width:24px;
+      height:2px;
+      background:var(--text);
+      border-radius:2px;
+      transition:transform .3s, opacity .3s;
+    }
+    .nav-hamburger.open span:nth-child(1) { transform:translateY(7px) rotate(45deg); }
+    .nav-hamburger.open span:nth-child(2) { opacity:0; }
+    .nav-hamburger.open span:nth-child(3) { transform:translateY(-7px) rotate(-45deg); }
+
+    .mobile-menu {
+      display:none;
+      position:fixed;
+      top:0;left:0;right:0;bottom:0;
+      background:var(--bg);
+      z-index:150;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:2rem;
+      opacity:0;
+      pointer-events:none;
+      transition:opacity .3s ease;
+    }
+    .mobile-menu.open {
+      opacity:1;
+      pointer-events:all;
+    }
+    .mobile-menu a {
+      font-family:var(--serif);
+      font-size:2rem;
+      font-weight:700;
+      color:var(--text);
+      text-decoration:none;
+      letter-spacing:.04em;
+      transition:color .2s;
+    }
+    .mobile-menu a:hover { color:var(--accent); }
+
+    @media(max-width:960px){
+      nav{padding:1rem 2rem;}
+      .nav-links{display:none;}
+      .nav-hamburger{display:flex;}
+      .mobile-menu{display:flex;}
+      .hero{grid-template-columns:1fr;padding:7rem 2rem 4rem;text-align:center;}
+      .hero::before{display:none;}
+      .hero-text{order:2;}.hero-visual{order:1;}
+      .hero-desc{margin:0 auto 2rem;}
+      .hero-btns{justify-content:center;}
+      .about-inner,.whyme-inner{grid-template-columns:1fr;gap:3rem;}
+      .services-grid{grid-template-columns:1fr 1fr;}
+      .process-row{grid-template-columns:repeat(3,1fr);gap:2rem;}
+      .process-row::before{display:none;}
+      .c-grid{grid-template-columns:1fr 1fr;}
+      section{padding:5rem 2rem;}
+      #settings-panel{right:1rem;bottom:5rem;width:300px;}
+      #settings-toggle{right:1rem;bottom:1rem;}
+    }
+    @media(max-width:600px){
+      .nav-links{display:none;}
+      .services-grid{grid-template-columns:1fr;}
+      .process-row{grid-template-columns:1fr 1fr;gap:1.5rem;}
+      .c-grid{grid-template-columns:1fr;}
+      .photo-wrap{width:200px;height:300px;}
+      .hero{padding:6rem 1.5rem 3rem;}
+      section{padding:4rem 1.5rem;}
+      .hero-title{font-size:clamp(2rem,9vw,3rem);}
+      .about-inner,.whyme-inner{gap:2rem;}
+      .whyme-inner{padding:0;}
+      .quote-card{padding:2rem 1.5rem;}
+      .q-text{font-size:1.1rem;}
+      .srv-card{padding:1.5rem;}
+      footer{padding:1.5rem 1.5rem;font-size:.72rem;}
+      .sp-header h3{font-size:.88rem;}
+      #settings-panel{width:calc(100vw - 2rem);right:1rem;}
+    }
+    @media(max-width:400px){
+      .process-row{grid-template-columns:1fr;}
+      .hero-btns{flex-direction:column;align-items:center;}
+      .btn-primary,.btn-secondary{width:100%;justify-content:center;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ SETTINGS FAB ══ -->
+<button id="settings-toggle" title="Pengaturan" onclick="togglePanel()">
+  <div class="fab-icon">
+    <svg viewBox="0 0 24 24">
+      <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+    </svg>
+  </div>
+</button>
+
+<!-- ══ SETTINGS PANEL ══ -->
+<div id="settings-panel">
+  <div class="sp-header">
+    <div class="sp-header-top">
+      <h3 data-i18n="set_title">⚙️ Pengaturan</h3>
+      <span class="sp-badge" data-i18n="sp_badge">Tampilan</span>
+    </div>
+    <p data-i18n="set_sub">Sesuaikan tampilan sesuai selera kamu</p>
+  </div>
+
+  <div class="sp-body">
+    <div class="sp-section">
+      <div class="sp-label"><span class="sp-label-dot"></span><span data-i18n="set_lang">Bahasa / Language</span></div>
+      <div class="lang-grid">
+        <button class="lang-pill" onclick="setLang('id')"><span class="flag">🇮🇩</span><span class="code">Indonesia</span></button>
+        <button class="lang-pill" onclick="setLang('en')"><span class="flag">🇬🇧</span><span class="code">English</span></button>
+        <button class="lang-pill" onclick="setLang('ar')"><span class="flag">🇸🇦</span><span class="code">العربية</span></button>
+        <button class="lang-pill" onclick="setLang('zh')"><span class="flag">🇨🇳</span><span class="code">中文</span></button>
+        <button class="lang-pill" onclick="setLang('ja')"><span class="flag">🇯🇵</span><span class="code">日本語</span></button>
+        <button class="lang-pill" onclick="setLang('ko')"><span class="flag">🇰🇷</span><span class="code">한국어</span></button>
+        <button class="lang-pill" onclick="setLang('fr')"><span class="flag">🇫🇷</span><span class="code">Français</span></button>
+        <button class="lang-pill" onclick="setLang('de')"><span class="flag">🇩🇪</span><span class="code">Deutsch</span></button>
+        <button class="lang-pill" onclick="setLang('es')"><span class="flag">🇪🇸</span><span class="code">Español</span></button>
+      </div>
+    </div>
+
+    <div class="sp-section">
+      <div class="sp-label"><span class="sp-label-dot"></span><span data-i18n="set_theme">Tema / Theme</span></div>
+      <div class="theme-toggle">
+        <button class="theme-btn active" id="btn-light" onclick="setTheme('light')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg> <span data-i18n="set_light">Terang</span></button>
+        <button class="theme-btn" id="btn-dark" onclick="setTheme('dark')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg> <span data-i18n="set_dark">Gelap</span></button>
+      </div>
+    </div>
+
+    <div class="sp-section">
+      <div class="sp-label"><span class="sp-label-dot"></span><span data-i18n="set_font">Ukuran Teks</span></div>
+      <div class="font-row">
+        <button class="font-btn sm" id="btn-sm" onclick="setFont('sm')">A<span class="font-label">Kecil</span></button>
+        <button class="font-btn md active" id="btn-md" onclick="setFont('md')">A<span class="font-label">Sedang</span></button>
+        <button class="font-btn lg" id="btn-lg" onclick="setFont('lg')">A<span class="font-label">Besar</span></button>
+      </div>
+    </div>
+
+    <div class="sp-section">
+      <div class="sp-label"><span class="sp-label-dot"></span><span data-i18n="set_color">Warna Aksen</span></div>
+      <div class="color-swatches">
+        <div class="color-swatch active" style="background:#2a5c3f" onclick="setColor('#2a5c3f','#1e4430')" title="Hijau Hutan"></div>
+        <div class="color-swatch" style="background:#1a4a8a" onclick="setColor('#1a4a8a','#123a70')" title="Biru Navy"></div>
+        <div class="color-swatch" style="background:#7c2d8a" onclick="setColor('#7c2d8a','#5e2068')" title="Ungu"></div>
+        <div class="color-swatch" style="background:#b8450a" onclick="setColor('#b8450a','#8f3508')" title="Oranye"></div>
+        <div class="color-swatch" style="background:#8a1a2a" onclick="setColor('#8a1a2a','#6e1420')" title="Merah"></div>
+        <div class="color-swatch" style="background:#1a7a7a" onclick="setColor('#1a7a7a','#135e5e')" title="Teal"></div>
+        <div class="color-swatch" style="background:#6b5a3e" onclick="setColor('#6b5a3e','#52452f')" title="Cokelat"></div>
+        <div class="color-swatch" style="background:#374151" onclick="setColor('#374151','#1f2937')" title="Abu-abu"></div>
+      </div>
+    </div>
+
+    <div class="sp-section">
+      <div class="sp-label"><span class="sp-label-dot"></span><span data-i18n="set_prefs">Preferensi</span></div>
+      <div style="display:flex;flex-direction:column;gap:.85rem;">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span style="display:inline-flex;align-items:center;gap:.35rem;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> <span data-i18n="set_anim">Animasi</span></span>
+            <small data-i18n="set_anim_desc">Efek gerak di halaman</small>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="anim-toggle" checked onchange="toggleAnim(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span style="display:inline-flex;align-items:center;gap:.35rem;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg> <span data-i18n="set_scroll">Smooth Scroll</span></span>
+            <small data-i18n="set_scroll_desc">Gulir halaman lebih mulus</small>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="scroll-toggle" checked onchange="toggleScroll(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <span style="display:inline-flex;align-items:center;gap:.35rem;"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg> <span data-i18n="set_compact">Mode Kompak</span></span>
+            <small data-i18n="set_compact_desc">Kurangi jarak antar bagian</small>
+          </div>
+          <label class="toggle">
+            <input type="checkbox" id="compact-toggle" onchange="toggleCompact(this.checked)">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sp-footer">
+    <button class="sp-reset" onclick="resetSettings()" data-i18n="set_reset">↺ Reset</button>
+    <span class="sp-version">MR Developer v1.0</span>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a href="#" class="nav-logo">MR<span>.</span>Developer</a>
+  <ul class="nav-links">
+    <li><a href="#tentang" data-i18n="nav_about">Tentang</a></li>
+    <li><a href="#layanan" data-i18n="nav_services">Layanan</a></li>
+    <li><a href="#kenapa" data-i18n="nav_why">Keunggulan</a></li>
+    <li><a href="#proses" data-i18n="nav_process">Proses</a></li>
+    <li><a href="#kontak" data-i18n="nav_contact">Kontak</a></li>
+  </ul>
+  <button class="nav-hamburger" id="hamburger" onclick="toggleMobileMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- ══ MOBILE MENU ══ -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#tentang" data-i18n="nav_about" onclick="closeMobileMenu()">Tentang</a>
+  <a href="#layanan" data-i18n="nav_services" onclick="closeMobileMenu()">Layanan</a>
+  <a href="#kenapa" data-i18n="nav_why" onclick="closeMobileMenu()">Keunggulan</a>
+  <a href="#proses" data-i18n="nav_process" onclick="closeMobileMenu()">Proses</a>
+  <a href="#kontak" data-i18n="nav_contact" onclick="closeMobileMenu()">Kontak</a>
+</div>
+
+<!-- ══ HERO ══ -->
+<section class="hero" id="beranda">
+  <div class="hero-text">
+    <div class="hero-eyebrow" data-i18n="hero_eyebrow">Web Developer · Sumedang</div>
+    <div class="hero-name">Muhammad Rakan Al Imtiyaz</div>
+    <h1 class="hero-title">
+      <span data-i18n="hero_t1">Bisnis Anda</span><br>
+      <span data-i18n="hero_t2">Lebih Dipercaya</span><br>
+      <span data-i18n="hero_t3">dengan </span><em data-i18n="hero_t4">Website</em>
+    </h1>
+    <p class="hero-desc" data-i18n="hero_desc">Saya membantu restoran, kafe, salon, toko, dan bisnis lainnya tampil profesional di internet. Website modern, responsif, dan siap menarik pelanggan baru.</p>
+    <div class="hero-btns">
+      <a href="#kontak" class="btn-primary" data-i18n="hero_cta1">Hubungi Saya →</a>
+      <a href="#layanan" class="btn-secondary" data-i18n="hero_cta2">Lihat Layanan</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="photo-wrap">
+      <div class="photo-inner">
+        <img id="profile-img" src="ken.jpeg" alt="Foto Profil">
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+      <div>
+        <span class="ic-title" data-i18n="badge1_t">Lulusan Sekolah IT · 3 Tahun Coding</span>
+        <span class="ic-sub" data-i18n="badge1_s">Siap terima proyek website bisnis Anda</span>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="ic-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg></div>
+      <div>
+        <span class="ic-title" data-i18n="badge2_t">Berbasis di Sumedang</span>
+        <span class="ic-sub" data-i18n="badge2_s">Melayani seluruh Indonesia secara online</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ ABOUT ══ -->
+<section class="about" id="tentang">
+  <div class="about-inner">
+    <div class="story">
+      <div class="sec-label" data-i18n="about_label">Tentang Saya</div>
+      <h2 class="sec-title" style="color:#f0ede6" data-i18n="about_title">Kenalan Dulu Yuk!</h2>
+      <p data-i18n="about_p1">Halo! Saya <strong>Muhammad Rakan Al Imtiyaz</strong>, pemuda asal Sumedang yang baru saja lulus dari sekolah IT. Selama <strong>3 tahun penuh belajar coding</strong>, saya mendalami pembuatan website dari HTML/CSS hingga JavaScript dan desain UI.</p>
+      <p data-i18n="about_p2">Setelah lulus, saya memutuskan untuk <strong>langsung terjun berwirausaha</strong> dengan mendirikan <strong>MR Developer</strong>. Fokus saya adalah membantu usaha lokal dan UMKM hadir secara digital.</p>
+      <p data-i18n="about_p3">Memang saya <strong>baru memulai perjalanan ini</strong>, tapi saya hadir dengan semangat besar, ilmu solid, dan harga sangat terjangkau.</p>
+      <div class="story-quote"><p data-i18n="about_quote">"Setiap bisnis berhak tampil keren di internet. Saya di sini untuk mewujudkan itu."</p></div>
+    </div>
+    <div class="skills-side">
+      <div class="sec-label" style="color:var(--gold)" data-i18n="skills_label">Kemampuan Teknis</div>
+      <h3 class="sec-title" style="color:#f0ede6;font-size:1.7rem" data-i18n="skills_title">Skill Saya</h3>
+      <div class="skills-grid">
+        <div><div class="skill-top"><span>HTML & CSS</span><span>90%</span></div><div class="skill-bar"><div class="skill-fill" style="width:90%"></div></div></div>
+        <div><div class="skill-top"><span>JavaScript</span><span>75%</span></div><div class="skill-bar"><div class="skill-fill" style="width:75%"></div></div></div>
+        <div><div class="skill-top"><span>UI / UX Design</span><span>72%</span></div><div class="skill-bar"><div class="skill-fill" style="width:72%"></div></div></div>
+        <div><div class="skill-top"><span>Responsive Design</span><span>85%</span></div><div class="skill-bar"><div class="skill-fill" style="width:85%"></div></div></div>
+        <div><div class="skill-top"><span>SEO</span><span>65%</span></div><div class="skill-bar"><div class="skill-fill" style="width:65%"></div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SERVICES ══ -->
+<section id="layanan">
+  <div class="services-inner">
+    <div class="sec-label" data-i18n="srv_label">Layanan</div>
+    <h2 class="sec-title" data-i18n="srv_title">Website yang Bisa Saya Buat</h2>
+    <p class="sec-sub" data-i18n="srv_sub">Spesialis website bisnis lokal &amp; UMKM. Tampilan modern, harga bersahabat.</p>
+    <div class="services-grid">
+      <div class="srv-card"><div class="srv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2h18l-2 7H5L3 2z"/><path d="M5 9c0 7 14 7 14 0"/><circle cx="9" cy="20" r="1"/><circle cx="15" cy="20" r="1"/><path d="M9 19H7a2 2 0 0 1-2-2V9M15 19h2a2 2 0 0 0 2-2V9"/></svg></div><div class="srv-name" data-i18n="s1n">Restoran & Kafe</div><div class="srv-desc" data-i18n="s1d">Menu digital, galeri foto, jam buka, Maps, dan tombol order WhatsApp.</div><div class="srv-tag" data-i18n="s1t">★ Paling Diminati</div></div>
+      <div class="srv-card"><div class="srv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div><div class="srv-name" data-i18n="s2n">Salon & Spa</div><div class="srv-desc" data-i18n="s2d">Daftar layanan, galeri, form booking online, dan testimoni pelanggan.</div><div class="srv-tag" data-i18n="s2t">Booking Online</div></div>
+      <div class="srv-card"><div class="srv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div class="srv-name" data-i18n="s3n">Klinik & Apotek</div><div class="srv-desc" data-i18n="s3d">Profil dokter, jadwal praktik, pendaftaran pasien, dan info kesehatan.</div><div class="srv-tag" data-i18n="s3t">Kesehatan</div></div>
+      <div class="srv-card"><div class="srv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><div class="srv-name" data-i18n="s4n">Toko & UMKM</div><div class="srv-desc" data-i18n="s4d">Katalog produk, order WhatsApp, promo, dan profil usaha menarik.</div><div class="srv-tag" data-i18n="s4t">UMKM Friendly</div></div>
+      <div class="srv-card"><div class="srv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div class="srv-name" data-i18n="s5n">Penginapan & Villa</div><div class="srv-desc" data-i18n="s5d">Showcase kamar, galeri properti, dan form reservasi tamu.</div><div class="srv-tag" data-i18n="s5t">Hospitality</div></div>
+      <div class="srv-card"><div class="srv-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div><div class="srv-name" data-i18n="s6n">Company Profile</div><div class="srv-desc" data-i18n="s6d">Presentasi bisnis profesional, portofolio, tim, dan kontak.</div><div class="srv-tag" data-i18n="s6t">Korporat</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHY ME ══ -->
+<section class="whyme" id="kenapa">
+  <div class="whyme-inner">
+    <div>
+      <div class="sec-label" data-i18n="why_label">Kenapa Pilih Saya</div>
+      <h2 class="sec-title" data-i18n="why_title">Keunggulan MR Developer</h2>
+      <div class="why-list">
+        <div class="why-item"><div class="why-num">1</div><div><div class="why-title" data-i18n="w1t">Harga Sangat Terjangkau</div><div class="why-desc" data-i18n="w1d">Harga jauh lebih hemat dibanding agency, tanpa mengorbankan kualitas.</div></div></div>
+        <div class="why-item"><div class="why-num">2</div><div><div class="why-title" data-i18n="w2t">Ilmu Segar dari Sekolah IT</div><div class="why-desc" data-i18n="w2d">3 tahun belajar coding terstruktur, terbiasa dengan teknologi web terkini.</div></div></div>
+        <div class="why-item"><div class="why-num">3</div><div><div class="why-title" data-i18n="w3t">Komunikasi Langsung &amp; Cepat</div><div class="why-desc" data-i18n="w3d">Tidak ada perantara. Langsung bicara dengan saya, revisi lebih responsif.</div></div></div>
+        <div class="why-item"><div class="why-num">4</div><div><div class="why-title" data-i18n="w4t">Dikerjakan Sepenuh Hati</div><div class="why-desc" data-i18n="w4d">Ini cara saya membuktikan diri. Setiap proyek dikerjakan sungguh-sungguh.</div></div></div>
+      </div>
+    </div>
+    <div class="quote-card">
+      <div class="q-text" data-i18n="quote">"Saya mungkin baru mulai, tapi saya belajar dengan serius selama 3 tahun. Setiap website yang saya buat adalah bukti nyata dari kerja keras itu."</div>
+      <div class="q-author">Muhammad Rakan Al Imtiyaz &nbsp;·&nbsp; Founder MR Developer</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROCESS ══ -->
+<section id="proses">
+  <div class="process-inner">
+    <div class="sec-label" style="justify-content:center" data-i18n="proc_label">Proses Kerja</div>
+    <h2 class="sec-title" data-i18n="proc_title">Dari Obrolan ke Website Online</h2>
+    <p class="sec-sub" style="margin:0 auto" data-i18n="proc_sub">Simple, transparan, dan hasilnya sesuai ekspektasi.</p>
+    <div class="process-row">
+      <div class="p-step"><div class="p-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div><div class="p-title" data-i18n="p1t">Diskusi</div><div class="p-desc" data-i18n="p1d">Cerita kebutuhan & referensi Anda</div></div>
+      <div class="p-step"><div class="p-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div><div class="p-title" data-i18n="p2t">Desain</div><div class="p-desc" data-i18n="p2d">Mockup tampilan untuk disetujui</div></div>
+      <div class="p-step"><div class="p-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div class="p-title" data-i18n="p3t">Coding</div><div class="p-desc" data-i18n="p3d">Pengembangan penuh & responsif</div></div>
+      <div class="p-step"><div class="p-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div><div class="p-title" data-i18n="p4t">Revisi</div><div class="p-desc" data-i18n="p4d">Perbaikan hingga puas</div></div>
+      <div class="p-step"><div class="p-circle"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9l20-7z"/></svg></div><div class="p-title" data-i18n="p5t">Launch</div><div class="p-desc" data-i18n="p5d">Website live + support</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT ══ -->
+<section class="contact" id="kontak">
+  <div class="contact-inner">
+    <div class="sec-label" style="justify-content:center" data-i18n="con_label">Hubungi Saya</div>
+    <h2 class="sec-title" data-i18n="con_title">Yuk, Mulai Proyek Anda!</h2>
+    <p class="sec-sub" data-i18n="con_sub">Konsultasi gratis, tanpa biaya. Ceritakan bisnis Anda dan saya siap bantu wujudkan websitenya.</p>
+    <div class="c-grid">
+
+      <!-- WhatsApp -->
+      <a href="https://wa.me/6281909822419" class="c-card wa" target="_blank">
+        <div class="c-icon-wrap wa-bg">
+          <!-- WhatsApp SVG logo -->
+          <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/>
+          </svg>
+        </div>
+        <span class="c-label">WhatsApp</span>
+        <span class="c-val">+62 819-0982-2419</span>
+      </a>
+
+      <!-- Email -->
+      <a href="mailto:muhammadrakanalimtiyaz@gmail.com" class="c-card em">
+        <div class="c-icon-wrap em-bg">
+          <!-- Gmail/Email SVG logo -->
+          <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+        </div>
+        <span class="c-label">Email</span>
+        <span class="c-val">muhammadrakanalimtiyaz@gmail.com</span>
+      </a>
+
+      <!-- Instagram -->
+      <a href="https://instagram.com/mhmmdrkan" class="c-card ig" target="_blank">
+        <div class="c-icon-wrap ig-bg">
+          <!-- Instagram SVG logo -->
+          <svg viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+          </svg>
+        </div>
+        <span class="c-label">Instagram</span>
+        <span class="c-val">@mhmmdrkan</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<footer><p>© 2025 <span>MR Developer</span> &nbsp;·&nbsp; Muhammad Rakan Al Imtiyaz &nbsp;·&nbsp; Sumedang, Jawa Barat</p></footer>
+
+<script>
+/* ═══ TRANSLATIONS ═══ */
+const T = {
+  id:{
+    set_title:"Pengaturan",sp_badge:"Tampilan",set_sub:"Sesuaikan tampilan sesuai selera kamu",
+    set_lang:"Bahasa / Language",set_theme:"Tema / Theme",set_light:"Terang",set_dark:"Gelap",
+    set_font:"Ukuran Teks",set_color:"Warna Aksen",
+    set_prefs:"Preferensi",
+    set_anim:"Animasi",set_anim_desc:"Efek gerak di halaman",
+    set_scroll:"Smooth Scroll",set_scroll_desc:"Gulir halaman lebih mulus",
+    set_compact:"Mode Kompak",set_compact_desc:"Kurangi jarak antar bagian",
+    set_reset:"↺ Reset ke Default",
+    nav_about:"Tentang",nav_services:"Layanan",nav_why:"Keunggulan",nav_process:"Proses",nav_contact:"Kontak",
+    hero_eyebrow:"Web Developer · Sumedang",hero_t1:"Bisnis Anda",hero_t2:"Lebih Dipercaya",hero_t3:"dengan ",hero_t4:"Website",
+    hero_desc:"Saya membantu restoran, kafe, salon, toko, dan bisnis lainnya tampil profesional di internet. Website modern, responsif, dan siap menarik pelanggan baru.",
+    hero_cta1:"Hubungi Saya →",hero_cta2:"Lihat Layanan",
+    photo_text:"Foto Profil",
+    badge1_t:"Lulusan Sekolah IT · 3 Tahun Coding",badge1_s:"Siap terima proyek website bisnis Anda",
+    badge2_t:"Berbasis di Sumedang",badge2_s:"Melayani seluruh Indonesia secara online",
+    about_label:"Tentang Saya",about_title:"Kenalan Dulu Yuk!",
+    about_p1:"Halo! Saya <strong>Muhammad Rakan Al Imtiyaz</strong>, pemuda asal Sumedang yang baru saja lulus dari sekolah IT. Selama <strong>3 tahun penuh belajar coding</strong>, saya mendalami pembuatan website dari HTML/CSS hingga JavaScript dan desain UI.",
+    about_p2:"Setelah lulus, saya memutuskan untuk <strong>langsung terjun berwirausaha</strong> dengan mendirikan <strong>MR Developer</strong>. Fokus saya adalah membantu usaha lokal dan UMKM hadir secara digital.",
+    about_p3:"Memang saya <strong>baru memulai perjalanan ini</strong>, tapi saya hadir dengan semangat besar, ilmu solid, dan harga sangat terjangkau.",
+    about_quote:'"Setiap bisnis berhak tampil keren di internet. Saya di sini untuk mewujudkan itu."',
+    skills_label:"Kemampuan Teknis",skills_title:"Skill Saya",
+    srv_label:"Layanan",srv_title:"Website yang Bisa Saya Buat",srv_sub:"Spesialis website bisnis lokal &amp; UMKM. Tampilan modern, harga bersahabat.",
+    s1n:"Restoran & Kafe",s1d:"Menu digital, galeri foto, jam buka, Maps, dan tombol order WhatsApp.",s1t:"★ Paling Diminati",
+    s2n:"Salon & Spa",s2d:"Daftar layanan, galeri, form booking online, dan testimoni pelanggan.",s2t:"Booking Online",
+    s3n:"Klinik & Apotek",s3d:"Profil dokter, jadwal praktik, pendaftaran pasien, dan info kesehatan.",s3t:"Kesehatan",
+    s4n:"Toko & UMKM",s4d:"Katalog produk, order WhatsApp, promo, dan profil usaha menarik.",s4t:"UMKM Friendly",
+    s5n:"Penginapan & Villa",s5d:"Showcase kamar, galeri properti, dan form reservasi tamu.",s5t:"Hospitality",
+    s6n:"Company Profile",s6d:"Presentasi bisnis profesional, portofolio, tim, dan kontak.",s6t:"Korporat",
+    why_label:"Kenapa Pilih Saya",why_title:"Keunggulan MR Developer",
+    w1t:"Harga Sangat Terjangkau",w1d:"Harga jauh lebih hemat dibanding agency, tanpa mengorbankan kualitas.",
+    w2t:"Ilmu Segar dari Sekolah IT",w2d:"3 tahun belajar coding terstruktur, terbiasa dengan teknologi web terkini.",
+    w3t:"Komunikasi Langsung &amp; Cepat",w3d:"Tidak ada perantara. Langsung bicara dengan saya, revisi lebih responsif.",
+    w4t:"Dikerjakan Sepenuh Hati",w4d:"Ini cara saya membuktikan diri. Setiap proyek dikerjakan sungguh-sungguh.",
+    quote:'"Saya mungkin baru mulai, tapi saya belajar dengan serius selama 3 tahun. Setiap website yang saya buat adalah bukti nyata dari kerja keras itu."',
+    proc_label:"Proses Kerja",proc_title:"Dari Obrolan ke Website Online",proc_sub:"Simple, transparan, dan hasilnya sesuai ekspektasi.",
+    p1t:"Diskusi",p1d:"Cerita kebutuhan & referensi Anda",p2t:"Desain",p2d:"Mockup tampilan untuk disetujui",
+    p3t:"Coding",p3d:"Pengembangan penuh & responsif",p4t:"Revisi",p4d:"Perbaikan hingga puas",p5t:"Launch",p5d:"Website live + support",
+    con_label:"Hubungi Saya",con_title:"Yuk, Mulai Proyek Anda!",con_sub:"Konsultasi gratis, tanpa biaya. Ceritakan bisnis Anda dan saya siap bantu wujudkan websitenya."
+  },
+  en:{
+    set_title:"⚙️ Settings",sp_badge:"Display",set_sub:"Customize the appearance to your liking",
+    set_lang:"Language",set_theme:"Theme",set_light:"Light",set_dark:"Dark",
+    set_font:"Text Size",set_color:"Accent Color",
+    set_prefs:"Preferences",
+    set_anim:"Animations",set_anim_desc:"Motion effects on page",
+    set_scroll:"Smooth Scroll",set_scroll_desc:"Smoother page scrolling",
+    set_compact:"Compact Mode",set_compact_desc:"Reduce spacing between sections",
+    set_reset:"↺ Reset to Default",
+    nav_about:"About",nav_services:"Services",nav_why:"Why Me",nav_process:"Process",nav_contact:"Contact",
+    hero_eyebrow:"Web Developer · Sumedang, Indonesia",hero_t1:"Make Your",hero_t2:"Business More",hero_t3:"Trusted with a ",hero_t4:"Website",
+    hero_desc:"I help restaurants, cafés, salons, shops, and other businesses look professional online. Modern, responsive websites ready to attract new customers.",
+    hero_cta1:"Contact Me →",hero_cta2:"View Services",
+    photo_text:"Profile Photo",
+    badge1_t:"IT Graduate · 3 Years of Coding",badge1_s:"Ready to take on your website project",
+    badge2_t:"Based in Sumedang, Indonesia",badge2_s:"Serving all of Indonesia online",
+    about_label:"About Me",about_title:"Nice to Meet You!",
+    about_p1:"Hi! I'm <strong>Muhammad Rakan Al Imtiyaz</strong>, a young IT school graduate from Sumedang. During <strong>3 full years of learning to code</strong>, I studied web development from HTML/CSS to JavaScript and UI design.",
+    about_p2:"After graduating, I decided to <strong>dive straight into entrepreneurship</strong> by founding <strong>MR Developer</strong>. My focus is helping local businesses and SMEs establish their digital presence.",
+    about_p3:"Yes, I'm <strong>just starting this journey</strong>, but I come with great enthusiasm, solid knowledge, and very affordable pricing.",
+    about_quote:'"Every business deserves to look great online. I\'m here to make that happen."',
+    skills_label:"Technical Skills",skills_title:"My Core Skills",
+    srv_label:"Services",srv_title:"Websites I Can Build",srv_sub:"Specialist in local business & SME websites. Modern design, friendly pricing.",
+    s1n:"Restaurant & Café",s1d:"Digital menu, photo gallery, opening hours, Maps, and WhatsApp order button.",s1t:"★ Most Popular",
+    s2n:"Salon & Spa",s2d:"Service list, gallery, online booking form, and customer testimonials.",s2t:"Online Booking",
+    s3n:"Clinic & Pharmacy",s3d:"Doctor profiles, practice schedules, patient registration, and health info.",s3t:"Healthcare",
+    s4n:"Shop & SME",s4d:"Product catalog, WhatsApp orders, promotions, and an attractive business profile.",s4t:"SME Friendly",
+    s5n:"Hotel & Villa",s5d:"Room showcase, property gallery, and guest reservation form.",s5t:"Hospitality",
+    s6n:"Company Profile",s6d:"Professional business presentation, portfolio, team, and contact page.",s6t:"Corporate",
+    why_label:"Why Choose Me",why_title:"Advantages of MR Developer",
+    w1t:"Very Affordable Pricing",w1d:"Much lower than agencies, without sacrificing quality.",
+    w2t:"Fresh Knowledge from IT School",w2d:"3 years of structured coding education, familiar with the latest web technologies.",
+    w3t:"Direct & Responsive Communication",w3d:"No middlemen. Talk directly with me — revisions are faster and more responsive.",
+    w4t:"Done with Full Dedication",w4d:"This is how I prove myself. Every project is handled with complete commitment.",
+    quote:'"I may just be starting out, but I\'ve been learning seriously for 3 years. Every website I build is real proof of that hard work."',
+    proc_label:"Work Process",proc_title:"From Chat to Live Website",proc_sub:"Simple, transparent, and results that match your expectations.",
+    p1t:"Discuss",p1d:"Share your needs & references",p2t:"Design",p2d:"Mockup layout for approval",
+    p3t:"Code",p3d:"Full & responsive development",p4t:"Revise",p4d:"Refinements until you're satisfied",p5t:"Launch",p5d:"Website live + support",
+    con_label:"Get in Touch",con_title:"Let's Start Your Project!",con_sub:"Free consultation, no charge. Tell me about your business and I'll help bring your website to life."
+  },
+  ar:{
+    set_title:"⚙️ الإعدادات",sp_badge:"المظهر",set_sub:"خصّص المظهر حسب تفضيلاتك الشخصية",
+    set_lang:"اللغة",set_theme:"السمة",set_light:"فاتح",set_dark:"داكن",
+    set_font:"حجم النص",set_color:"لون التمييز",set_prefs:"التفضيلات",
+    set_anim:"الرسوم المتحركة",set_anim_desc:"تأثيرات الحركة على الصفحة",
+    set_scroll:"التمرير السلس",set_scroll_desc:"تمرير أكثر سلاسة للصفحة",
+    set_compact:"الوضع المضغوط",set_compact_desc:"تقليل المسافات بين الأقسام",
+    set_reset:"↺ إعادة الضبط الافتراضي",
+    nav_about:"عني",nav_services:"خدمات",nav_why:"لماذا أنا",nav_process:"العملية",nav_contact:"تواصل",
+    hero_eyebrow:"مطوّر ويب · سوميدانغ، إندونيسيا",hero_t1:"اجعل عملك",hero_t2:"أكثر ثقةً",hero_t3:"مع ",hero_t4:"موقع إلكتروني",
+    hero_desc:"أساعد المطاعم والمقاهي والصالونات والمتاجر وغيرها على التواجد باحترافية على الإنترنت. مواقع حديثة ومتجاوبة جاهزة لجذب عملاء جدد.",
+    hero_cta1:"تواصل معي →",hero_cta2:"عرض الخدمات",
+    photo_text:"صورة الملف الشخصي",badge1_t:"خريج IT · 3 سنوات برمجة",badge1_s:"مستعد لاستقبال مشروع موقعك",
+    badge2_t:"مقيم في سوميدانغ، إندونيسيا",badge2_s:"أخدم عملاء من جميع أنحاء إندونيسيا عبر الإنترنت",
+    about_label:"عني",about_title:"تعرّف عليّ!",
+    about_p1:"مرحباً! أنا <strong>Muhammad Rakan Al Imtiyaz</strong>، شاب من سوميدانغ تخرّج حديثاً من مدرسة تقنية المعلومات. خلال <strong>3 سنوات كاملة من تعلّم البرمجة</strong>، درست تطوير المواقع من HTML/CSS إلى JavaScript وتصميم الواجهات.",
+    about_p2:"بعد التخرج، قررت <strong>الانطلاق مباشرةً في ريادة الأعمال</strong> بتأسيس <strong>MR Developer</strong>. تركيزي على مساعدة الأعمال المحلية والمشاريع الصغيرة على التواجد الرقمي.",
+    about_p3:"نعم، أنا في <strong>بداية هذه الرحلة</strong>، لكنني أحمل شغفاً كبيراً، ومعرفة متينة، وأسعاراً في متناول الجميع.",
+    about_quote:'"كل عمل يستحق أن يبدو رائعاً على الإنترنت. أنا هنا لأجعل ذلك حقيقة."',
+    skills_label:"المهارات التقنية",skills_title:"مهاراتي الأساسية",
+    srv_label:"الخدمات",srv_title:"المواقع التي أبنيها",srv_sub:"متخصص في مواقع الأعمال المحلية والمشاريع الصغيرة. تصميم عصري، وأسعار مناسبة.",
+    s1n:"مطعم ومقهى",s1d:"قائمة رقمية، معرض صور، ساعات العمل، خريطة، وزر طلب واتساب.",s1t:"★ الأكثر طلباً",
+    s2n:"صالون وسبا",s2d:"كتالوج الخدمات، معرض، نموذج حجز إلكتروني، وآراء العملاء.",s2t:"حجز إلكتروني",
+    s3n:"عيادة وصيدلية",s3d:"ملفات الأطباء، الجداول الزمنية، تسجيل المرضى، ومعلومات صحية.",s3t:"رعاية صحية",
+    s4n:"متجر ومشاريع صغيرة",s4d:"كتالوج المنتجات، طلبات واتساب، العروض، وملف تعريف الأعمال.",s4t:"صديق للمشاريع",
+    s5n:"فندق وفيلا",s5d:"عرض الغرف، معرض الممتلكات، ونموذج حجز الضيوف.",s5t:"ضيافة",
+    s6n:"ملف الشركة",s6d:"عرض أعمال احترافي، محفظة أعمال، الفريق، والتواصل.",s6t:"مؤسسي",
+    why_label:"لماذا تختارني",why_title:"مميزات MR Developer",
+    w1t:"أسعار في متناول الجميع",w1d:"أسعار أقل بكثير من الشركات الكبيرة، دون التنازل عن الجودة.",
+    w2t:"معرفة حديثة من مدرسة IT",w2d:"3 سنوات تعلم منهجي في البرمجة، مواكب لأحدث تقنيات الويب.",
+    w3t:"تواصل مباشر وسريع",w3d:"لا وسطاء. تتحدث مباشرةً معي، والتعديلات أسرع وأكثر استجابة.",
+    w4t:"عمل بإخلاص تام",w4d:"هذه طريقتي لإثبات نفسي. كل مشروع يُنجز بكامل الاجتهاد والتفاني.",
+    quote:'"ربما أنا في البداية، لكنني تعلمت بجدية لمدة 3 سنوات. كل موقع أبنيه هو دليل حقيقي على ذلك الجهد."',
+    proc_label:"طريقة العمل",proc_title:"من المحادثة إلى موقع مباشر",proc_sub:"بسيط وشفاف، والنتيجة تفوق التوقعات.",
+    p1t:"نقاش",p1d:"أخبرني باحتياجاتك ومراجعك",p2t:"تصميم",p2d:"نموذج أولي للموافقة عليه",
+    p3t:"برمجة",p3d:"تطوير كامل ومتجاوب",p4t:"مراجعة",p4d:"تعديلات حتى الرضا",p5t:"إطلاق",p5d:"الموقع مباشر + دعم",
+    con_label:"تواصل معي",con_title:"لنبدأ مشروعك!",con_sub:"استشارة مجانية بدون رسوم. أخبرني عن عملك وسأساعدك في تحقيق موقعك."
+  },
+  zh:{
+    set_title:"⚙️ 设置",sp_badge:"显示",set_sub:"根据个人喜好定制外观",
+    set_lang:"语言",set_theme:"主题",set_light:"浅色",set_dark:"深色",
+    set_font:"字体大小",set_color:"强调色",set_prefs:"偏好设置",
+    set_anim:"动画",set_anim_desc:"页面动态效果",
+    set_scroll:"平滑滚动",set_scroll_desc:"更流畅地滚动页面",
+    set_compact:"紧凑模式",set_compact_desc:"减少各部分之间的间距",
+    set_reset:"↺ 重置为默认",
+    nav_about:"关于",nav_services:"服务",nav_why:"为何选我",nav_process:"流程",nav_contact:"联系",
+    hero_eyebrow:"网站开发者 · 印尼苏梅当",hero_t1:"让您的业务",hero_t2:"更受信赖",hero_t3:"拥有一个 ",hero_t4:"网站",
+    hero_desc:"我帮助餐厅、咖啡馆、美发沙龙、商店及其他各类企业在网上塑造专业形象。现代、响应式网站，随时吸引新客户。",
+    hero_cta1:"联系我 →",hero_cta2:"查看服务",
+    photo_text:"头像",badge1_t:"IT毕业生 · 3年编程经验",badge1_s:"随时准备承接您的网站项目",
+    badge2_t:"位于印尼苏梅当",badge2_s:"在线服务全国各地客户",
+    about_label:"关于我",about_title:"很高兴认识您！",
+    about_p1:"您好！我是 <strong>Muhammad Rakan Al Imtiyaz</strong>，来自苏梅当的年轻IT学校应届毕业生。在 <strong>3年全心学习编程</strong> 的过程中，我深入钻研了从HTML/CSS到JavaScript及UI设计的网站开发技术。",
+    about_p2:"毕业后，我决定 <strong>直接投身创业</strong>，创立了 <strong>MR Developer</strong>。我专注于帮助本地企业和中小企业建立数字化存在。",
+    about_p3:"我<strong>才刚刚开始这段旅程</strong>，但我带着满腔热情、扎实技能和极具竞争力的价格而来。",
+    about_quote:'"每家企业都值得在网上展示最好的一面。我在这里，让这成为现实。"',
+    skills_label:"技术技能",skills_title:"我的核心技能",
+    srv_label:"服务",srv_title:"我能开发的网站",srv_sub:"专注于本地商业与中小企业网站。现代设计，亲民价格。",
+    s1n:"餐厅与咖啡馆",s1d:"数字菜单、照片图库、营业时间、地图定位及WhatsApp订单按钮。",s1t:"★ 最受欢迎",
+    s2n:"美发沙龙与水疗",s2d:"服务清单、图库、在线预约表单及客户评价。",s2t:"在线预约",
+    s3n:"诊所与药店",s3d:"医生介绍、出诊时间表、患者登记及健康资讯。",s3t:"医疗健康",
+    s4n:"商店与中小企业",s4d:"产品目录、WhatsApp订单、促销活动及精彩企业简介。",s4t:"中小企业友好",
+    s5n:"酒店与别墅",s5d:"客房展示、物业图库及访客预订表单。",s5t:"酒店业",
+    s6n:"公司简介",s6d:"专业企业展示、作品集、团队介绍及联系页面。",s6t:"企业级",
+    why_label:"为何选我",why_title:"MR Developer的优势",
+    w1t:"价格非常实惠",w1d:"远低于大型代理机构，品质却毫不打折。",
+    w2t:"IT学校的新鲜知识",w2d:"3年系统化编程学习，熟悉最新的网络技术。",
+    w3t:"直接且迅速的沟通",w3d:"没有中间环节，直接与我沟通，修改更快更及时。",
+    w4t:"全心全意投入",w4d:"这是我证明自己的方式。每个项目都倾尽全力完成。",
+    quote:'"我也许刚刚起步，但我已经认真学习了3年。我建的每一个网站都是这份努力的真实见证。"',
+    proc_label:"工作流程",proc_title:"从沟通到网站上线",proc_sub:"简单、透明，结果符合您的期望。",
+    p1t:"沟通",p1d:"分享您的需求与参考",p2t:"设计",p2d:"制作界面原型供审批",
+    p3t:"编码",p3d:"完整全响应式开发",p4t:"修改",p4d:"优化直到您满意为止",p5t:"上线",p5d:"网站发布+技术支持",
+    con_label:"联系我",con_title:"让我们开始您的项目！",con_sub:"免费咨询，零费用。告诉我您的业务，我将帮您实现网站梦想。"
+  },
+  ja:{
+    set_title:"⚙️ 設定",sp_badge:"表示",set_sub:"お好みに合わせて外観をカスタマイズ",
+    set_lang:"言語",set_theme:"テーマ",set_light:"ライト",set_dark:"ダーク",
+    set_font:"文字サイズ",set_color:"アクセントカラー",set_prefs:"設定項目",
+    set_anim:"アニメーション",set_anim_desc:"ページのモーション効果",
+    set_scroll:"スムーズスクロール",set_scroll_desc:"よりなめらかなページスクロール",
+    set_compact:"コンパクトモード",set_compact_desc:"セクション間の余白を縮小",
+    set_reset:"↺ デフォルトにリセット",
+    nav_about:"私について",nav_services:"サービス",nav_why:"選ばれる理由",nav_process:"制作の流れ",nav_contact:"お問い合わせ",
+    hero_eyebrow:"ウェブ開発者 · インドネシア・スメダン",hero_t1:"あなたのビジネスを",hero_t2:"もっと信頼される",hero_t3:"",hero_t4:"ウェブサイトへ",
+    hero_desc:"レストラン、カフェ、サロン、ショップなど様々なビジネスがプロフェッショナルにオンラインで存在できるよう支援します。モダンでレスポンシブなウェブサイトで、新しいお客様を引き寄せましょう。",
+    hero_cta1:"お問い合わせ →",hero_cta2:"サービスを見る",
+    photo_text:"プロフィール写真",badge1_t:"IT学校卒業生 · 3年間のコーディング",badge1_s:"あなたのウェブサイトプロジェクトをお待ちしています",
+    badge2_t:"インドネシア・スメダン在住",badge2_s:"インドネシア全国をオンラインで対応",
+    about_label:"私について",about_title:"はじめまして！",
+    about_p1:"こんにちは！私は <strong>Muhammad Rakan Al Imtiyaz</strong>、スメダン出身のIT学校を卒業したばかりの若者です。<strong>3年間コーディングを学び続けた</strong>中で、HTML/CSSからJavaScript、UIデザインまでウェブ制作を深く習得しました。",
+    about_p2:"卒業後、<strong>すぐに起業の道へ進み</strong>、<strong>MR Developer</strong> を設立しました。地域の中小企業がデジタルの世界に進出できるよう支援することに注力しています。",
+    about_p3:"<strong>この旅を始めたばかり</strong>ですが、大きな情熱、確かな技術、そして非常にリーズナブルな価格でお応えします。",
+    about_quote:'"すべてのビジネスはインターネット上で輝く権利があります。私はそれを実現するためにここにいます。"',
+    skills_label:"技術スキル",skills_title:"私のコアスキル",
+    srv_label:"サービス",srv_title:"制作できるウェブサイト",srv_sub:"地域ビジネス・中小企業専門。モダンなデザイン、リーズナブルな料金。",
+    s1n:"レストラン＆カフェ",s1d:"デジタルメニュー、フォトギャラリー、営業時間、地図、WhatsApp注文ボタン。",s1t:"★ 人気No.1",
+    s2n:"サロン＆スパ",s2d:"サービス一覧、ギャラリー、オンライン予約フォーム、お客様の声。",s2t:"オンライン予約",
+    s3n:"クリニック＆薬局",s3d:"医師プロフィール、診療スケジュール、患者登録、健康情報。",s3t:"ヘルスケア",
+    s4n:"ショップ＆中小企業",s4d:"商品カタログ、WhatsApp注文、プロモーション、魅力的なビジネスプロフィール。",s4t:"中小企業向け",
+    s5n:"ホテル＆ヴィラ",s5d:"客室紹介、物件ギャラリー、宿泊予約フォーム。",s5t:"ホスピタリティ",
+    s6n:"会社紹介",s6d:"プロフェッショナルなビジネス紹介、ポートフォリオ、チーム、お問い合わせ。",s6t:"コーポレート",
+    why_label:"選ばれる理由",why_title:"MR Developerのメリット",
+    w1t:"非常にリーズナブルな料金",w1d:"大手代理店よりはるかに低コストで、品質は妥協なし。",
+    w2t:"IT学校で得た最新の知識",w2d:"3年間の体系的なコーディング学習で、最新のウェブ技術に精通。",
+    w3t:"直接かつ迅速なコミュニケーション",w3d:"仲介者なし。直接私と話すことで、修正もより迅速に対応します。",
+    w4t:"全力で取り組む姿勢",w4d:"これが私が自分を証明する方法です。すべてのプロジェクトに真剣に向き合います。",
+    quote:'"スタートしたばかりですが、3年間真剣に学びました。私が作るすべてのウェブサイトは、その努力の確かな証です。"',
+    proc_label:"制作の流れ",proc_title:"ご相談からウェブサイト公開まで",proc_sub:"シンプルで透明性があり、期待に応える結果をお届けします。",
+    p1t:"ご相談",p1d:"ニーズと参考情報を共有",p2t:"デザイン",p2d:"レイアウトのモックアップをご確認",
+    p3t:"コーディング",p3d:"完全なレスポンシブ開発",p4t:"修正",p4d:"ご満足いただけるまで調整",p5t:"公開",p5d:"サイト公開＋サポート",
+    con_label:"お問い合わせ",con_title:"プロジェクトを始めましょう！",con_sub:"無料相談、費用なし。あなたのビジネスについてお聞かせください。ウェブサイトの実現をお手伝いします。"
+  },
+  ko:{
+    set_title:"⚙️ 설정",sp_badge:"디스플레이",set_sub:"원하는 대로 외관을 맞춤 설정하세요",
+    set_lang:"언어",set_theme:"테마",set_light:"라이트",set_dark:"다크",
+    set_font:"글자 크기",set_color:"강조 색상",set_prefs:"환경 설정",
+    set_anim:"애니메이션",set_anim_desc:"페이지의 모션 효과",
+    set_scroll:"부드러운 스크롤",set_scroll_desc:"더 부드럽게 페이지 스크롤",
+    set_compact:"컴팩트 모드",set_compact_desc:"섹션 간 간격 줄이기",
+    set_reset:"↺ 기본값으로 초기화",
+    nav_about:"소개",nav_services:"서비스",nav_why:"선택 이유",nav_process:"작업 과정",nav_contact:"연락",
+    hero_eyebrow:"웹 개발자 · 인도네시아 수메당",hero_t1:"비즈니스를",hero_t2:"더욱 신뢰받는",hero_t3:"",hero_t4:"웹사이트로",
+    hero_desc:"레스토랑, 카페, 살롱, 상점 등 다양한 비즈니스가 온라인에서 전문적으로 보이도록 돕습니다. 모던하고 반응형인 웹사이트로 새로운 고객을 유치하세요.",
+    hero_cta1:"연락하기 →",hero_cta2:"서비스 보기",
+    photo_text:"프로필 사진",badge1_t:"IT 졸업생 · 3년 코딩 경험",badge1_s:"귀하의 웹사이트 프로젝트를 기다립니다",
+    badge2_t:"인도네시아 수메당 거주",badge2_s:"온라인으로 인도네시아 전국 서비스 제공",
+    about_label:"소개",about_title:"만나서 반갑습니다!",
+    about_p1:"안녕하세요! 저는 수메당 출신의 <strong>Muhammad Rakan Al Imtiyaz</strong>입니다. IT학교를 갓 졸업했으며, <strong>3년간 코딩을 배우면서</strong> HTML/CSS부터 JavaScript와 UI 디자인까지 웹 개발을 깊이 공부했습니다.",
+    about_p2:"졸업 후 <strong>바로 창업의 길로 뛰어들어</strong> <strong>MR Developer</strong>를 설립했습니다. 지역 소상공인과 중소기업이 디지털 세계로 나아갈 수 있도록 돕는 데 집중하고 있습니다.",
+    about_p3:"<strong>이제 막 이 여정을 시작</strong>했지만, 강한 열정과 탄탄한 실력, 그리고 매우 합리적인 가격으로 찾아왔습니다.",
+    about_quote:'"모든 비즈니스는 인터넷에서 멋지게 보일 자격이 있습니다. 저는 그것을 실현하기 위해 여기 있습니다."',
+    skills_label:"기술 역량",skills_title:"핵심 기술",
+    srv_label:"서비스",srv_title:"제가 만들 수 있는 웹사이트",srv_sub:"지역 비즈니스 및 중소기업 전문. 모던한 디자인, 합리적인 가격.",
+    s1n:"레스토랑 & 카페",s1d:"디지털 메뉴, 포토 갤러리, 영업시간, 지도, WhatsApp 주문 버튼.",s1t:"★ 가장 인기",
+    s2n:"살롱 & 스파",s2d:"서비스 목록, 갤러리, 온라인 예약 양식, 고객 후기.",s2t:"온라인 예약",
+    s3n:"클리닉 & 약국",s3d:"의사 프로필, 진료 일정, 환자 등록, 건강 정보.",s3t:"헬스케어",
+    s4n:"쇼핑몰 & 중소기업",s4d:"제품 카탈로그, WhatsApp 주문, 프로모션, 매력적인 비즈니스 프로필.",s4t:"중소기업 친화",
+    s5n:"호텔 & 빌라",s5d:"객실 쇼케이스, 부동산 갤러리, 예약 양식.",s5t:"호스피탈리티",
+    s6n:"회사 소개",s6d:"전문적인 비즈니스 소개, 포트폴리오, 팀, 연락처 페이지.",s6t:"기업용",
+    why_label:"선택 이유",why_title:"MR Developer의 장점",
+    w1t:"매우 합리적인 가격",w1d:"대형 에이전시보다 훨씬 저렴하면서도 품질은 그대로.",
+    w2t:"IT학교에서 얻은 최신 지식",w2d:"3년간 체계적으로 코딩을 배우며 최신 웹 기술에 익숙합니다.",
+    w3t:"직접적이고 신속한 소통",w3d:"중간 단계 없이 저와 직접 소통하고, 수정도 더 빠르게.",
+    w4t:"온 마음을 다해",w4d:"이것이 제 자신을 증명하는 방법입니다. 모든 프로젝트를 최선을 다해 완성합니다.",
+    quote:'"막 시작했지만 3년 동안 진지하게 공부했습니다. 제가 만드는 모든 웹사이트는 그 노력의 진짜 증거입니다."',
+    proc_label:"작업 과정",proc_title:"상담부터 사이트 오픈까지",proc_sub:"간단하고 투명하며, 기대에 부응하는 결과를 드립니다.",
+    p1t:"상담",p1d:"필요 사항과 참고 자료 공유",p2t:"디자인",p2d:"레이아웃 목업 승인",
+    p3t:"코딩",p3d:"완전하고 반응형 개발",p4t:"수정",p4d:"만족하실 때까지 조정",p5t:"런칭",p5d:"사이트 오픈+지원",
+    con_label:"연락하기",con_title:"프로젝트를 시작해봐요!",con_sub:"무료 상담, 비용 없음. 비즈니스에 대해 말씀해 주시면 웹사이트 실현을 도와드리겠습니다."
+  },
+  fr:{
+    set_title:"⚙️ Paramètres",sp_badge:"Affichage",set_sub:"Personnalisez l'apparence selon vos préférences",
+    set_lang:"Langue",set_theme:"Thème",set_light:"Clair",set_dark:"Sombre",
+    set_font:"Taille du texte",set_color:"Couleur d'accent",set_prefs:"Préférences",
+    set_anim:"Animations",set_anim_desc:"Effets de mouvement sur la page",
+    set_scroll:"Défilement fluide",set_scroll_desc:"Défilement de page plus doux",
+    set_compact:"Mode compact",set_compact_desc:"Réduire les espaces entre les sections",
+    set_reset:"↺ Réinitialiser par défaut",
+    nav_about:"À propos",nav_services:"Services",nav_why:"Pourquoi moi",nav_process:"Processus",nav_contact:"Contact",
+    hero_eyebrow:"Développeur Web · Sumedang, Indonésie",hero_t1:"Rendez votre",hero_t2:"entreprise plus",hero_t3:"crédible avec un ",hero_t4:"site web",
+    hero_desc:"J'aide les restaurants, cafés, salons, boutiques et autres entreprises à paraître professionnels en ligne. Des sites modernes et responsives prêts à attirer de nouveaux clients.",
+    hero_cta1:"Me contacter →",hero_cta2:"Voir les services",
+    photo_text:"Photo de profil",badge1_t:"Diplômé IT · 3 ans de programmation",badge1_s:"Prêt à prendre en charge votre projet de site web",
+    badge2_t:"Basé à Sumedang, Indonésie",badge2_s:"Au service de toute l'Indonésie en ligne",
+    about_label:"À propos de moi",about_title:"Enchanté de vous rencontrer !",
+    about_p1:"Bonjour ! Je suis <strong>Muhammad Rakan Al Imtiyaz</strong>, un jeune diplômé d'une école IT de Sumedang. Pendant <strong>3 années entières d'apprentissage du code</strong>, j'ai approfondi le développement web de HTML/CSS jusqu'à JavaScript et la conception UI.",
+    about_p2:"Après l'obtention de mon diplôme, j'ai décidé de <strong>me lancer directement dans l'entrepreneuriat</strong> en fondant <strong>MR Developer</strong>. Je me consacre à aider les entreprises locales et les PME à exister dans le monde digital.",
+    about_p3:"Certes, je <strong>débute tout juste ce parcours</strong>, mais j'arrive avec un grand enthousiasme, des compétences solides et des tarifs très abordables.",
+    about_quote:"'Chaque entreprise mérite d’être mise en valeur sur internet. Je suis là pour le réaliser.'",
+    skills_label:"Compétences techniques",skills_title:"Mes compétences clés",
+    srv_label:"Services",srv_title:"Sites web que je crée",srv_sub:"Spécialiste des sites pour entreprises locales et PME. Design moderne, tarifs conviviaux.",
+    s1n:"Restaurant & Café",s1d:"Menu numérique, galerie photos, horaires, Maps et bouton commande WhatsApp.",s1t:"★ Le plus demandé",
+    s2n:"Salon & Spa",s2d:"Liste de services, galerie, formulaire de réservation en ligne et témoignages clients.",s2t:"Réservation en ligne",
+    s3n:"Clinique & Pharmacie",s3d:"Profils des médecins, horaires de consultation, inscription des patients et infos santé.",s3t:"Santé",
+    s4n:"Boutique & PME",s4d:"Catalogue produits, commandes WhatsApp, promotions et profil d'entreprise attractif.",s4t:"PME friendly",
+    s5n:"Hôtel & Villa",s5d:"Présentation des chambres, galerie de la propriété et formulaire de réservation.",s5t:"Hôtellerie",
+    s6n:"Profil d'entreprise",s6d:"Présentation professionnelle, portfolio, équipe et page de contact.",s6t:"Corporate",
+    why_label:"Pourquoi me choisir",why_title:"Les avantages de MR Developer",
+    w1t:"Tarifs très abordables",w1d:"Bien moins cher que les agences, sans sacrifier la qualité.",
+    w2t:"Connaissances fraîches de l'école IT",w2d:"3 ans de formation structurée en programmation, habitué aux dernières technologies web.",
+    w3t:"Communication directe et réactive",w3d:"Pas d'intermédiaire. Parlez directement avec moi, les révisions sont plus rapides.",
+    w4t:"Travail accompli avec dévouement",w4d:"C'est ma façon de me prouver. Chaque projet est réalisé avec un total engagement.",
+    quote:"'Je débute peut-être, mais j’apprends sérieusement depuis 3 ans. Chaque site que je crée est la preuve concrète de ce travail.'",
+    proc_label:"Processus de travail",proc_title:"De la discussion au site en ligne",proc_sub:"Simple, transparent et des résultats qui correspondent aux attentes.",
+    p1t:"Discussion",p1d:"Partagez vos besoins et références",p2t:"Design",p2d:"Maquette de mise en page à approuver",
+    p3t:"Développement",p3d:"Développement complet et responsive",p4t:"Révisions",p4d:"Ajustements jusqu'à votre satisfaction",p5t:"Lancement",p5d:"Site en ligne + support",
+    con_label:"Me contacter",con_title:"Commençons votre projet !",con_sub:"Consultation gratuite, sans frais. Parlez-moi de votre entreprise et je vous aide à concrétiser votre site."
+  },
+  de:{
+    set_title:"⚙️ Einstellungen",sp_badge:"Anzeige",set_sub:"Passen Sie das Aussehen nach Ihren Wünschen an",
+    set_lang:"Sprache",set_theme:"Thema",set_light:"Hell",set_dark:"Dunkel",
+    set_font:"Textgröße",set_color:"Akzentfarbe",set_prefs:"Einstellungen",
+    set_anim:"Animationen",set_anim_desc:"Bewegungseffekte auf der Seite",
+    set_scroll:"Sanftes Scrollen",set_scroll_desc:"Flüssigeres Seitenblättern",
+    set_compact:"Kompaktmodus",set_compact_desc:"Abstände zwischen Abschnitten reduzieren",
+    set_reset:"↺ Auf Standard zurücksetzen",
+    nav_about:"Über mich",nav_services:"Leistungen",nav_why:"Warum ich",nav_process:"Ablauf",nav_contact:"Kontakt",
+    hero_eyebrow:"Webentwickler · Sumedang, Indonesien",hero_t1:"Machen Sie Ihr",hero_t2:"Unternehmen",hero_t3:"vertrauenswürdiger mit einer ",hero_t4:"Website",
+    hero_desc:"Ich helfe Restaurants, Cafés, Salons, Geschäften und anderen Unternehmen, professionell online aufzutreten. Moderne, responsive Websites, die neue Kunden gewinnen.",
+    hero_cta1:"Kontakt aufnehmen →",hero_cta2:"Leistungen ansehen",
+    photo_text:"Profilfoto",badge1_t:"IT-Absolvent · 3 Jahre Programmierung",badge1_s:"Bereit für Ihr Website-Projekt",
+    badge2_t:"Ansässig in Sumedang, Indonesien",badge2_s:"Online-Service für ganz Indonesien",
+    about_label:"Über mich",about_title:"Schön, Sie kennenzulernen!",
+    about_p1:"Hallo! Ich bin <strong>Muhammad Rakan Al Imtiyaz</strong>, ein junger IT-Schulabsolvent aus Sumedang. In <strong>3 vollen Jahren des Programmierenlernens</strong> habe ich die Webentwicklung von HTML/CSS bis JavaScript und UI-Design vertieft.",
+    about_p2:"Nach dem Abschluss entschied ich mich, <strong>direkt ins Unternehmertum einzusteigen</strong> und <strong>MR Developer</strong> zu gründen. Mein Fokus liegt darauf, lokalen Unternehmen und KMUs zu helfen, digital präsent zu sein.",
+    about_p3:"Ich <strong>starte gerade erst diese Reise</strong>, komme aber mit großer Begeisterung, solidem Wissen und sehr günstigen Preisen.",
+    about_quote:'"Jedes Unternehmen verdient es, professionell online zu wirken. Ich bin hier, um das zu verwirklichen."',
+    skills_label:"Technische Fähigkeiten",skills_title:"Meine Kernkompetenzen",
+    srv_label:"Leistungen",srv_title:"Websites, die ich erstelle",srv_sub:"Spezialist für lokale Unternehmens- und KMU-Websites. Modernes Design, freundliche Preise.",
+    s1n:"Restaurant & Café",s1d:"Digitale Speisekarte, Fotogalerie, Öffnungszeiten, Maps und WhatsApp-Bestellbutton.",s1t:"★ Am beliebtesten",
+    s2n:"Salon & Spa",s2d:"Leistungskatalog, Galerie, Online-Buchungsformular und Kundenbewertungen.",s2t:"Online-Buchung",
+    s3n:"Klinik & Apotheke",s3d:"Arztprofile, Praxiszeiten, Patientenregistrierung und Gesundheitsinfos.",s3t:"Gesundheit",
+    s4n:"Geschäft & KMU",s4d:"Produktkatalog, WhatsApp-Bestellungen, Aktionen und attraktives Unternehmensprofil.",s4t:"KMU-freundlich",
+    s5n:"Hotel & Villa",s5d:"Zimmervorstellung, Immobiliengalerie und Gästebuchungsformular.",s5t:"Gastgewerbe",
+    s6n:"Unternehmensprofil",s6d:"Professionelle Unternehmenspräsentation, Portfolio, Team und Kontaktseite.",s6t:"Corporate",
+    why_label:"Warum ich",why_title:"Vorteile von MR Developer",
+    w1t:"Sehr günstige Preise",w1d:"Weit unter Agenturpreisen, ohne Qualitätseinbußen.",
+    w2t:"Frisches Wissen aus der IT-Schule",w2d:"3 Jahre strukturiertes Programmierlernen, vertraut mit den neuesten Webtechnologien.",
+    w3t:"Direkte und reaktionsschnelle Kommunikation",w3d:"Keine Mittelsmänner. Sprechen Sie direkt mit mir — Überarbeitungen gehen schneller.",
+    w4t:"Mit vollem Herzen dabei",w4d:"So beweise ich mich. Jedes Projekt wird mit vollem Engagement umgesetzt.",
+    quote:'"Ich fange vielleicht an, aber ich lerne seit 3 Jahren ernsthaft. Jede Website, die ich erstelle, ist der echte Beweis dieser harten Arbeit."',
+    proc_label:"Arbeitsablauf",proc_title:"Vom Gespräch zur Live-Website",proc_sub:"Einfach, transparent und Ergebnisse, die den Erwartungen entsprechen.",
+    p1t:"Beratung",p1d:"Teilen Sie Ihre Anforderungen und Referenzen",p2t:"Design",p2d:"Layout-Mockup zur Genehmigung",
+    p3t:"Entwicklung",p3d:"Vollständige und responsive Entwicklung",p4t:"Überarbeitung",p4d:"Anpassungen bis zur Zufriedenheit",p5t:"Launch",p5d:"Website live + Support",
+    con_label:"Kontakt aufnehmen",con_title:"Starten wir Ihr Projekt!",con_sub:"Kostenlose Beratung, kein Honorar. Erzählen Sie mir von Ihrem Unternehmen und ich helfe Ihnen, Ihre Website zu verwirklichen."
+  },
+  es:{
+    set_title:"Configuración",sp_badge:"Pantalla",set_sub:"Personaliza tu experiencia",
+    set_lang:"Idioma",set_theme:"Tema",set_light:"Claro",set_dark:"Oscuro",
+    set_font:"Tamaño de texto",set_color:"Color de acento",set_prefs:"Preferencias",
+    set_anim:"Animaciones",set_anim_desc:"Efectos de movimiento",
+    set_scroll:"Desplazamiento suave",set_scroll_desc:"Desplazamiento más fluido",
+    set_compact:"Modo compacto",set_compact_desc:"Reducir espacio entre secciones",
+    set_reset:"↺ Restablecer",
+    nav_about:"Sobre mí",nav_services:"Servicios",nav_why:"Por qué yo",nav_process:"Proceso",nav_contact:"Contacto",
+    hero_eyebrow:"Desarrollador Web · Indonesia",hero_t1:"Haz que tu",hero_t2:"negocio sea más",hero_t3:"confiable con un ",hero_t4:"sitio web",
+    hero_desc:"Ayudo a restaurantes, cafés, salones y tiendas a verse profesionales en línea.",
+    hero_cta1:"Contáctame →",hero_cta2:"Ver servicios",
+    photo_text:"Foto de perfil",badge1_t:"Graduado IT · 3 años de programación",badge1_s:"Listo para tu proyecto",
+    badge2_t:"Ubicado en Indonesia",badge2_s:"Servicio en línea",
+    about_label:"Sobre mí",about_title:"¡Encantado de conocerte!",
+    about_p1:"¡Hola! Soy <strong>Muhammad Rakan Al Imtiyaz</strong>, recién graduado de IT.",
+    about_p2:"Tras graduarme, fundé <strong>MR Developer</strong>.",
+    about_p3:"Estoy <strong>empezando</strong>, pero traigo entusiasmo y habilidades.",
+    about_quote:'"Cada negocio merece verse increíble en internet."',
+    skills_label:"Habilidades técnicas",skills_title:"Mis habilidades",
+    srv_label:"Servicios",srv_title:"Sitios web que puedo crear",srv_sub:"Especialista en sitios locales.",
+    s1n:"Restaurante & Café",s1d:"Menú digital, galería, Maps, WhatsApp.",s1t:"★ Más popular",
+    s2n:"Salón & Spa",s2d:"Catálogo, reserva en línea.",s2t:"Reserva online",
+    s3n:"Clínica & Farmacia",s3d:"Médicos, horarios, registro.",s3t:"Salud",
+    s4n:"Tienda & Pyme",s4d:"Catálogo, pedidos WhatsApp.",s4t:"Pyme",
+    s5n:"Hotel & Villa",s5d:"Habitaciones, galería, reservación.",s5t:"Hospitalidad",
+    s6n:"Perfil corporativo",s6d:"Presentación pro, portfolio.",s6t:"Corporativo",
+    why_label:"Por qué elegirme",why_title:"Ventajas de MR Developer",
+    w1t:"Precios muy accesibles",w1d:"Mucho más barato que agencias.",
+    w2t:"Conocimiento fresco",w2d:"3 años de aprendizaje.",
+    w3t:"Comunicación directa",w3d:"Sin intermediarios.",
+    w4t:"Plena dedicación",w4d:"Cada proyecto con compromiso.",
+    quote:'"Puede que esté empezando, pero llevo 3 años aprendiendo en serio."',
+    proc_label:"Proceso",proc_title:"Del chat al sitio en vivo",proc_sub:"Simple y transparente.",
+    p1t:"Consulta",p1d:"Comparte tus necesidades",p2t:"Diseño",p2d:"Mockup",
+    p3t:"Desarrollo",p3d:"Completo y responsivo",p4t:"Revisión",p4d:"Hasta satisfacción",p5t:"Lanzamiento",p5d:"En vivo + soporte",
+    con_label:"Contáctame",con_title:"¡Iniciemos tu proyecto!",con_sub:"Consulta gratuita."
+  }
+};
+
+/* ═══ STATE ═══ */
+let state = { lang:'id', theme:'light', font:'md', accent:'#2a5c3f', accent2:'#1e4430', anim:true, scroll:true, compact:false };
+
+function saveState(){ try{ localStorage.setItem('mr_settings', JSON.stringify(state)); }catch(e){} }
+function loadState(){
+  try{
+    const s = localStorage.getItem('mr_settings');
+    if(s) state = {...state,...JSON.parse(s)};
+  }catch(e){}
+}
+
+/* ═══ PANEL ═══ */
+function togglePanel(){
+  const panel = document.getElementById('settings-panel');
+  const btn = document.getElementById('settings-toggle');
+  panel.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+document.addEventListener('click', e=>{
+  const panel = document.getElementById('settings-panel');
+  const btn = document.getElementById('settings-toggle');
+  if(!panel.contains(e.target) && !btn.contains(e.target)){
+    panel.classList.remove('open');
+    btn.classList.remove('open');
+  }
+});
+
+/* ═══ LANGUAGE ═══ */
+function applyLang(lang){
+  const t = T[lang]||T.en;
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const k = el.getAttribute('data-i18n');
+    if(t[k]!==undefined) el.innerHTML = t[k];
+  });
+  document.documentElement.setAttribute('lang', lang);
+  document.documentElement.setAttribute('dir', lang==='ar'?'rtl':'ltr');
+  document.querySelectorAll('.lang-pill').forEach(b=>{
+    const fn = b.getAttribute('onclick');
+    b.classList.toggle('active', fn===`setLang('${lang}')`);
+  });
+}
+function setLang(l){ state.lang=l; saveState(); applyLang(l); }
+
+/* ═══ THEME ═══ */
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('btn-light').classList.toggle('active', t==='light');
+  document.getElementById('btn-dark').classList.toggle('active', t==='dark');
+}
+function setTheme(t){ state.theme=t; saveState(); applyTheme(t); }
+
+/* ═══ FONT ═══ */
+function applyFont(f){
+  document.documentElement.setAttribute('data-font', f);
+  ['sm','md','lg'].forEach(s=> document.getElementById('btn-'+s).classList.toggle('active',s===f));
+}
+function setFont(f){ state.font=f; saveState(); applyFont(f); }
+
+/* ═══ COLOR ═══ */
+function applyColor(c1,c2){
+  document.documentElement.style.setProperty('--accent', c1);
+  document.documentElement.style.setProperty('--accent2', c2);
+  document.querySelectorAll('.color-swatch').forEach(d=>{
+    const bg = d.style.background;
+    d.classList.toggle('active', bg===c1||bg.replace(/\s/g,'')===c1);
+  });
+}
+function setColor(c1,c2){ state.accent=c1; state.accent2=c2; saveState(); applyColor(c1,c2); }
+
+/* ═══ TOGGLES ═══ */
+function toggleAnim(on){ state.anim=on; saveState(); document.body.setAttribute('data-anim', on?'on':'off'); }
+function toggleScroll(on){ state.scroll=on; saveState(); document.documentElement.style.scrollBehavior=on?'smooth':'auto'; }
+function toggleCompact(on){
+  state.compact=on; saveState();
+  document.documentElement.setAttribute('data-compact', on?'on':'off');
+}
+
+function resetSettings(){
+  try{ localStorage.removeItem('mr_settings'); }catch(e){}
+  state = { lang:'id', theme:'light', font:'md', accent:'#2a5c3f', accent2:'#1e4430', anim:true, scroll:true, compact:false };
+  applyLang('id'); applyTheme('light'); applyFont('md');
+  applyColor('#2a5c3f','#1e4430');
+  document.getElementById('anim-toggle').checked = true;
+  document.getElementById('scroll-toggle').checked = true;
+  document.getElementById('compact-toggle').checked = false;
+  toggleAnim(true); toggleScroll(true); toggleCompact(false);
+}
+
+const localeMap = {
+  id:'id',in:'id',en:'en','en-us':'en','en-gb':'en',
+  ar:'ar','ar-sa':'ar',zh:'zh','zh-cn':'zh',ja:'ja',ko:'ko',
+  fr:'fr',de:'de',es:'es'
+};
+
+/* ═══ ANCHOR SCROLL + ANIMATIONS ═══ */
+document.addEventListener('DOMContentLoaded', function(){
+
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', function(e){
+      const href = this.getAttribute('href');
+      if(href === '#') return;
+      const target = document.querySelector(href);
+      if(target){
+        e.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+  });
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .sr-up    { opacity:0; transform:translateY(40px); }
+    .sr-left  { opacity:0; transform:translateX(-40px); }
+    .sr-right { opacity:0; transform:translateX(40px); }
+    .sr-scale { opacity:0; transform:scale(0.88); }
+    .sr-visible {
+      opacity:1 !important; transform:none !important;
+      transition: opacity 0.65s cubic-bezier(0.22,1,0.36,1),
+                  transform 0.65s cubic-bezier(0.22,1,0.36,1);
+    }
+    .sr-d1{transition-delay:0.05s!important} .sr-d2{transition-delay:0.12s!important}
+    .sr-d3{transition-delay:0.19s!important} .sr-d4{transition-delay:0.26s!important}
+    .sr-d5{transition-delay:0.33s!important} .sr-d6{transition-delay:0.40s!important}
+
+    .btn-primary, .btn-secondary { position:relative; overflow:hidden; }
+    .ripple {
+      position:absolute; border-radius:50%;
+      background:rgba(255,255,255,0.28);
+      transform:scale(0); pointer-events:none;
+      animation:ripple-go 0.55s linear;
+    }
+    @keyframes ripple-go { to { transform:scale(4); opacity:0; } }
+
+    nav { transition:padding .3s ease, box-shadow .3s ease, background .35s !important; }
+    nav.scrolled { padding-top:0.6rem!important; padding-bottom:0.6rem!important; box-shadow:0 4px 24px var(--shadow); }
+
+    .nav-links a.nav-active { color:var(--accent)!important; }
+    .skill-fill { transition: width 1.1s cubic-bezier(0.22,1,0.36,1) !important; }
+  `;
+  document.head.appendChild(style);
+
+  const add = (sel, cls, delay) =>
+    document.querySelectorAll(sel).forEach((el,i) => {
+      el.classList.add(cls);
+      if(delay) el.classList.add(`sr-d${Math.min(typeof delay==='number'?delay:i+1, 6)}`);
+    });
+
+  add('.sec-label',                      'sr-up',    1);
+  add('.sec-title:not(.hero-title)',      'sr-up',    2);
+  add('.sec-sub',                         'sr-up',    3);
+  add('.story p',                         'sr-up',    true);
+  add('.story-quote',                     'sr-up',    4);
+  add('.srv-card',                        'sr-up',    true);
+  add('.why-item',                        'sr-left',  true);
+  add('.p-step',                          'sr-up',    true);
+  add('.c-card',                          'sr-scale', true);
+  add('.info-card',                       'sr-right', true);
+  document.querySelector('.quote-card')?.classList.add('sr-right','sr-d2');
+  document.querySelector('.skills-side')?.classList.add('sr-right','sr-d2');
+
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(!entry.isIntersecting) return;
+      const el = entry.target;
+      el.classList.add('sr-visible');
+      if(el.classList.contains('skill-fill')){
+        const target = el.dataset.w;
+        el.style.width = '0';
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          el.style.width = target;
+        }));
+      }
+      io.unobserve(el);
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+  document.querySelectorAll('.sr-up,.sr-left,.sr-right,.sr-scale').forEach(el => io.observe(el));
+
+  document.querySelectorAll('.skill-fill').forEach(el => {
+    el.dataset.w = el.style.width;
+    el.style.width = '0';
+    io.observe(el);
+  });
+
+  document.querySelectorAll('.btn-primary,.btn-secondary').forEach(btn => {
+    btn.addEventListener('click', function(e){
+      const r = this.getBoundingClientRect();
+      const size = Math.max(r.width, r.height);
+      const rpl = document.createElement('span');
+      rpl.className = 'ripple';
+      rpl.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX-r.left-size/2}px;top:${e.clientY-r.top-size/2}px`;
+      this.appendChild(rpl);
+      setTimeout(() => rpl.remove(), 600);
+    });
+  });
+
+  const nav = document.querySelector('nav');
+  const sections = [...document.querySelectorAll('section[id]')];
+  const navLinks = [...document.querySelectorAll('.nav-links a')];
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', scrollY > 60);
+    let cur = '';
+    sections.forEach(s => { if(scrollY >= s.offsetTop - 130) cur = s.id; });
+    navLinks.forEach(a => a.classList.toggle('nav-active', a.getAttribute('href')==='#'+cur));
+  }, { passive: true });
+
+});
+
+/* ═══ MOBILE MENU ═══ */
+function toggleMobileMenu(){
+  const menu = document.getElementById('mobile-menu');
+  const btn = document.getElementById('hamburger');
+  const isOpen = menu.classList.toggle('open');
+  btn.classList.toggle('open', isOpen);
+  document.body.style.overflow = isOpen ? 'hidden' : '';
+}
+function closeMobileMenu(){
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ═══ INIT ═══ */
+(function init(){
+  loadState();
+  if(!localStorage.getItem('mr_settings')){
+    const langs = navigator.languages||[navigator.language||'en'];
+    for(const raw of langs){
+      const lo = raw.toLowerCase();
+      if(localeMap[lo]){state.lang=localeMap[lo];break;}
+      const pre = lo.split('-')[0];
+      if(localeMap[pre]){state.lang=localeMap[pre];break;}
+    }
+  }
+  applyLang(state.lang);
+  applyTheme(state.theme);
+  applyFont(state.font);
+  applyColor(state.accent, state.accent2);
+  document.getElementById('anim-toggle').checked = state.anim;
+  document.getElementById('scroll-toggle').checked = state.scroll;
+  document.getElementById('compact-toggle').checked = state.compact||false;
+  if(!state.anim) document.body.setAttribute('data-anim','off');
+  if(!state.scroll) document.documentElement.style.scrollBehavior='auto';
+  if(state.compact) document.documentElement.setAttribute('data-compact','on');
+})();
+</script>
+</body>
+</html>
